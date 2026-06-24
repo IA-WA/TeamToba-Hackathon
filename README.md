@@ -1,4 +1,4 @@
-# Local Development Environment Setup Guide 
+# Local Development Environment Setup Guide
 
 This guide covers installing the local tools needed to run and develop the project. It also covers common Docker commands needed to use the app.
 
@@ -17,7 +17,6 @@ sudo apt install -y curl git ca-certificates
 
 ## 2. Install Python
 
-
 ```bash
 sudo apt install -y python3 python3-pip python3-venv
 ```
@@ -34,10 +33,10 @@ Install NVM
 
 ```bash
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.5/install.sh | bash
-sudo apt install -y nodejs npm
 ```
 
 Add NVM to your path
+
 ```bash
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
@@ -45,6 +44,7 @@ export NVM_DIR="$HOME/.nvm"
 ```
 
 Install Node:
+
 ```bash
 nvm install --lts v22.23.1
 ```
@@ -97,16 +97,20 @@ sudo usermod -aG docker $USER
 ```
 
 Apply docker group changes:
+
 ```bash
 newgrp docker
 ```
+
 Verify the installation worked:
+
 ```bash
 docker --version
 docker run hello-world
 ```
 
 Note:
+
 - If you encounter a permission error when trying to run the `hello-world` image, restart your terminal by closing and reopening it.
 
 ## 5. Configure Environment Variables
@@ -169,3 +173,4 @@ View logs:
 ```bash
 docker compose logs -f
 ```
+
