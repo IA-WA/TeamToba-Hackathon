@@ -1,0 +1,9 @@
+node_modules/
+buglife/node_modules/
+dist/
+buglife/dist/
+coverage/
+buglife/coverage/
+.vite/
+buglife/.vite/
+npm-debug.log*
