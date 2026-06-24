@@ -1,6 +1,6 @@
 # Local Development Environment Setup Guide 
 
-This guide covers installing the local tools needed for run and develop the project. It also covers common Docker commands needed to use the app.
+This guide covers installing the local tools needed to run and develop the project. It also covers common Docker commands needed to use the app.
 
 ## 1. Update Ubuntu Packages
 
@@ -98,7 +98,7 @@ sudo usermod -aG docker $USER
 
 Apply docker group changes:
 ```bash
-
+newgrp docker
 ```
 Verify the installation worked:
 ```bash
