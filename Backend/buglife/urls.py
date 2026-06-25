@@ -16,9 +16,10 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
-from buglife.views import hello_geeks
+from forecasts.views import DemandForecastView
 from analysis.views import HistoricalAnalyticsView
 urlpatterns = [
+    path('MLForecastService/',DemandForecastView.as_view(),name="MLForecastService"),
     path('historicalAnalyticsView/',HistoricalAnalyticsView.as_view(),name="Historical_Analytics"),
     path('admin/', admin.site.urls),
     path("api-auth/", include("rest_framework.urls")),
