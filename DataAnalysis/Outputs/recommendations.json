@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "title": "Expand BC Operations \u2014 Your Highest Revenue Region",
+    "insight": "BC generates 33.0% of total revenue ($27,741), significantly outperforming MB at 18.9%.",
+    "action": "Prioritize new location openings and marketing investment in BC. Consider expanding BC's highest-selling product (Sandwich) availability.",
+    "impact": "HIGH",
+    "category": "Regional Strategy"
+  },
+  {
+    "id": 2,
+    "title": "Sandwich & Coffee Drive 46% of Revenue \u2014 Protect These",
+    "insight": "Sandwich ($20,128) and Coffee ($18,882) together account for 46% of total revenue. These are the core business drivers.",
+    "action": "Ensure consistent stock, quality, and pricing for Sandwich and Coffee. Never run promotions that discount these items below margin.",
+    "impact": "HIGH",
+    "category": "Product Strategy"
+  },
+  {
+    "id": 3,
+    "title": "Boost Weekend Revenue \u2014 Currently 65% Below Weekdays",
+    "insight": "Weekday average revenue is $14,864 vs weekend average $4,926 \u2014 a 66.9% drop on Saturdays and Sundays.",
+    "action": "Launch weekend-specific promotions: bundle deals, loyalty point multipliers, or weekend-exclusive menu items to drive foot traffic.",
+    "impact": "HIGH",
+    "category": "Demand Generation"
+  },
+  {
+    "id": 4,
+    "title": "Capitalize on August Sales Peak",
+    "insight": "August shows the strongest month-over-month growth at +18.2%, following a July dip of 14.3%. This pattern is consistent.",
+    "action": "Pre-plan August inventory buildup and staffing surge in July. Launch a summer campaign in late July to amplify the natural August peak.",
+    "impact": "MEDIUM",
+    "category": "Seasonal Planning"
+  },
+  {
+    "id": 5,
+    "title": "Grow Takeaway Channel \u2014 Currently Only 35% of Revenue",
+    "insight": "In-store generates $49,630 vs Takeaway $27,025. Takeaway is underutilized at only 35% of location revenue.",
+    "action": "Invest in mobile ordering, delivery platform partnerships, and grab-and-go packaging to grow the takeaway channel.",
+    "impact": "MEDIUM",
+    "category": "Channel Strategy"
+  },
+  {
+    "id": 6,
+    "title": "Revitalize Underperforming Products: Donut & Cookie",
+    "insight": "Donut ($4,286) and Cookie ($4,752) are the lowest revenue products despite being low-cost, high-margin items.",
+    "action": "Bundle Donut/Cookie with Coffee at a slight discount. Test 'Coffee + Cookie' combo pricing to increase attach rate.",
+    "impact": "MEDIUM",
+    "category": "Product Strategy"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "revenue": {
+    "Credit Card": 33185.5,
+    "Digital Wallet": 25154.0,
+    "Cash": 21149.0
+  },
+  "transactions": {
+    "Cash": 2492,
+    "Credit Card": 3789,
+    "Digital Wallet": 2919
+  },
+  "share_pct": {
+    "Credit Card": 41.7,
+    "Digital Wallet": 31.6,
+    "Cash": 26.6
+  }
+}
