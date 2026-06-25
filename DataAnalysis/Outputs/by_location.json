@@ -1,0 +1,22 @@
+{
+  "revenue": {
+    "In-store": 49629.5,
+    "Takeaway": 27025.0,
+    "Unknown": 7514.5
+  },
+  "transactions": {
+    "In-store": 5764,
+    "Takeaway": 3125,
+    "Unknown": 853
+  },
+  "avg_order": {
+    "In-store": 8.61,
+    "Takeaway": 8.65,
+    "Unknown": 8.81
+  },
+  "share_pct": {
+    "In-store": 59.0,
+    "Takeaway": 32.1,
+    "Unknown": 8.9
+  }
+}

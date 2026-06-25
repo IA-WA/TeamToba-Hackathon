@@ -1,0 +1,62 @@
+{
+  "revenue_by_product": {
+    "sandwich": 20128.0,
+    "coffee": 18882.5,
+    "salad": 13167.0,
+    "tea": 9231.0,
+    "refresher": 7890.0,
+    "juice": 5832.0,
+    "cookie": 4752.5,
+    "donut": 4286.0
+  },
+  "volume_by_product": {
+    "coffee": 5395.0,
+    "tea": 3077.0,
+    "sandwich": 2516.0,
+    "donut": 2143.0,
+    "cookie": 1901.0,
+    "refresher": 1578.0,
+    "salad": 1463.0,
+    "juice": 1296.0
+  },
+  "transactions_by_product": {
+    "coffee": 2737,
+    "tea": 1538,
+    "sandwich": 1265,
+    "donut": 1091,
+    "cookie": 940,
+    "refresher": 793,
+    "salad": 735,
+    "juice": 643
+  },
+  "avg_order_by_product": {
+    "coffee": 6.9,
+    "cookie": 5.06,
+    "donut": 3.93,
+    "juice": 9.07,
+    "refresher": 9.95,
+    "salad": 17.91,
+    "sandwich": 15.91,
+    "tea": 6.0
+  },
+  "price_per_unit": {
+    "coffee": 3.5,
+    "cookie": 2.5,
+    "donut": 2.0,
+    "juice": 4.5,
+    "refresher": 5.0,
+    "salad": 9.0,
+    "sandwich": 8.0,
+    "tea": 3.0
+  },
+  "revenue_share_pct": {
+    "sandwich": 23.9,
+    "coffee": 22.4,
+    "salad": 15.6,
+    "tea": 11.0,
+    "refresher": 9.4,
+    "juice": 6.9,
+    "cookie": 5.6,
+    "donut": 5.1
+  }
+}
