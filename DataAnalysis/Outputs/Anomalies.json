@@ -1,0 +1,81 @@
+{
+  "total_anomalies": 607,
+  "high_value_count": 607,
+  "low_value_count": 0,
+  "lower_bound": -7.0,
+  "upper_bound": 21.0,
+  "anomaly_revenue": 17572.5,
+  "pct_of_transactions": 6.23,
+  "sample_anomalies": [
+    {
+      "Transaction ID": "TXN_3811286",
+      "Item": "salad",
+      "Total Spent": 45.0,
+      "Province": "MB",
+      "anomaly_type": "HIGH"
+    },
+    {
+      "Transaction ID": "TXN_3573981",
+      "Item": "salad",
+      "Total Spent": 36.0,
+      "Province": "NL",
+      "anomaly_type": "HIGH"
+    },
+    {
+      "Transaction ID": "TXN_5358404",
+      "Item": "sandwich",
+      "Total Spent": 40.0,
+      "Province": "BC",
+      "anomaly_type": "HIGH"
+    },
+    {
+      "Transaction ID": "TXN_2289497",
+      "Item": "sandwich",
+      "Total Spent": 32.0,
+      "Province": "NL",
+      "anomaly_type": "HIGH"
+    },
+    {
+      "Transaction ID": "TXN_9299675",
+      "Item": "sandwich",
+      "Total Spent": 24.0,
+      "Province": "NL",
+      "anomaly_type": "HIGH"
+    },
+    {
+      "Transaction ID": "TXN_3765855",
+      "Item": "sandwich",
+      "Total Spent": 24.0,
+      "Province": "BC",
+      "anomaly_type": "HIGH"
+    },
+    {
+      "Transaction ID": "TXN_9096026",
+      "Item": "sandwich",
+      "Total Spent": 32.0,
+      "Province": "MB",
+      "anomaly_type": "HIGH"
+    },
+    {
+      "Transaction ID": "TXN_6509641",
+      "Item": "sandwich",
+      "Total Spent": 32.0,
+      "Province": "NL",
+      "anomaly_type": "HIGH"
+    },
+    {
+      "Transaction ID": "TXN_6210703",
+      "Item": "sandwich",
+      "Total Spent": 24.0,
+      "Province": "BC",
+      "anomaly_type": "HIGH"
+    },
+    {
+      "Transaction ID": "TXN_8452223",
+      "Item": "sandwich",
+      "Total Spent": 24.0,
+      "Province": "NL",
+      "anomaly_type": "HIGH"
+    }
+  ]
+}

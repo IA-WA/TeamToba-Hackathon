@@ -1,0 +1,13 @@
+{
+  "total_revenue": 84169.0,
+  "total_transactions": 9742,
+  "average_order_value": 8.64,
+  "top_province": "BC",
+  "top_product": "sandwich",
+  "worst_month": "2023-07",
+  "best_month": "2023-08",
+  "top_product_revenue": 20128.0,
+  "in_store_ratio": 100.0,
+  "num_provinces": 5,
+  "num_products": 8
+}
