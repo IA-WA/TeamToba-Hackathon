@@ -12,6 +12,7 @@ df_known_locations = df[df["Location"] != "UNKNOWN"].copy()
 print("Data loaded successfully (rows, col): ", df.shape)
 print(f"Total revenue: ${df["Total Spent"].sum():,.2f}\n")
 
+# Below will be our summary page
 total_revenue = float(df["Total Spent"].sum())
 average_order_value = float(round(df["Total Spent"].mean(), 2))
 total_transactions = int(len(df))
@@ -38,3 +39,30 @@ summary = {
 
 with open("../DataAnalysis/Outputs/Summary.json", "w") as f:
     json.dump(summary, f, indent=2)
+
+# Figuring out month over month growth
+monthly = df.groupby(df["Transaction Date"].dt.to_period("M"))["Total Spent"].sum()
+monthly.index = monthly.index.astype(str)
+
+monthly_growth = monthly.pct_change() * 100
+monthly_growth = monthly_growth.fillna(0).round(2)
+
+monthly_transactions = df.groupby(df["Transaction Date"].dt.to_period("M"))["Transaction ID"].count()
+monthly_transactions.index = monthly_transactions.index.astype(str)
+
+monthly_growth_summary = {
+    "revenue" : {
+        k: round(float(v), 2) for k, v in monthly.items()
+    },
+
+    "transactions" : {
+        k: int(v) for k, v in monthly_transactions.items()
+    },
+
+    "monthly_growth" : {
+        k: round(float(v), 2) for k, v in monthly_growth.items()
+    }
+}
+
+with open('../DataAnalysis/Outputs/Monthly_Summary.json', "w") as f:
+    json.dump(monthly_growth_summary, f, indent=2)
