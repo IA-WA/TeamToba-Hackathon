@@ -1,0 +1,30 @@
+{
+  "revenue_by_province": {
+    "BC": 27741.0,
+    "NL": 20256.0,
+    "SK": 16834.0,
+    "MB": 15930.0,
+    "Unknown": 3408.0
+  },
+  "transactions_by_province": {
+    "BC": 3201,
+    "NL": 2324,
+    "SK": 1933,
+    "MB": 1875,
+    "Unknown": 409
+  },
+  "avg_order_by_province": {
+    "BC": 8.67,
+    "MB": 8.5,
+    "NL": 8.72,
+    "SK": 8.71,
+    "Unknown": 8.33
+  },
+  "revenue_share_pct": {
+    "BC": 33.0,
+    "NL": 24.1,
+    "SK": 20.0,
+    "MB": 18.9,
+    "Unknown": 4.0
+  }
+}

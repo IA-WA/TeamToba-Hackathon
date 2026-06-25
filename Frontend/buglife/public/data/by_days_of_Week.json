@@ -1,0 +1,29 @@
+{
+  "revenue": {
+    "Monday": 15066.5,
+    "Tuesday": 15123.5,
+    "Wednesday": 14475.0,
+    "Thursday": 14533.0,
+    "Friday": 15119.5,
+    "Saturday": 4772.5,
+    "Sunday": 5079.0
+  },
+  "transactions": {
+    "Monday": 1716,
+    "Tuesday": 1736,
+    "Wednesday": 1711,
+    "Thursday": 1725,
+    "Friday": 1735,
+    "Saturday": 544,
+    "Sunday": 575
+  },
+  "avg_order": {
+    "Monday": 8.78,
+    "Tuesday": 8.71,
+    "Wednesday": 8.46,
+    "Thursday": 8.42,
+    "Friday": 8.71,
+    "Saturday": 8.77,
+    "Sunday": 8.83
+  }
+}
