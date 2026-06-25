@@ -38,4 +38,4 @@ dist/
 *.db
 tmp/
 temp/
-.cache/
+.cache/.DS_Store
