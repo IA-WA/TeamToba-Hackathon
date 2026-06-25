@@ -39,3 +39,5 @@ dist/
 tmp/
 temp/
 .cache/.DS_Store
+.DS_Store
+**/.DS_Store
