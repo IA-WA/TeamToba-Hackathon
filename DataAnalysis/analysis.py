@@ -5,7 +5,7 @@ import json
 df = pd.read_csv("../Dataset/cleanedData.csv", parse_dates=["Transaction Date"])
 
 # I am filtering out the provinces marked as UNKNOWN cause in the bar chart 5th bar "UNKNOWN" is useless and does not serve any purpose
-df_known_provinces = df[df["Province"] != "UNKNOWN"].copy()
+df_known_provinces = df[df["Province"].str.upper() != "UNKNOWN"].copy()
 df_known_locations = df[df["Location"] != "UNKNOWN"].copy()
 
 # Data loaded successfully
@@ -21,7 +21,7 @@ top_product = df.groupby("Item")["Total Spent"].sum().idxmax()
 worst_month = str(df.groupby(df["Transaction Date"].dt.to_period("M"))["Total Spent"].sum().idxmin())
 best_month = str(df.groupby(df["Transaction Date"].dt.to_period("M"))["Total Spent"].sum().idxmax())
 top_product_revenue = round(float(df.groupby("Item")["Total Spent"].sum().max()), 2)
-in_store_ratio = round(len(df_known_locations["Location"] == "In-store") / len(df_known_locations) * 100, 1)
+in_store_ratio = round(len(df_known_locations[df_known_locations["Location"] == "In-store"]) / len(df_known_locations) * 100, 1)
 
 summary = {
     "total_revenue" : total_revenue,

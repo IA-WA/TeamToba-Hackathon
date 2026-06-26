@@ -39,16 +39,6 @@
       "salad": 2763.0,
       "sandwich": 4096.0,
       "tea": 1935.0
-    },
-    "Unknown": {
-      "coffee": 871.5,
-      "cookie": 157.5,
-      "donut": 188.0,
-      "juice": 198.0,
-      "refresher": 285.0,
-      "salad": 477.0,
-      "sandwich": 856.0,
-      "tea": 375.0
     }
   },
   "share_matrix": {
@@ -91,30 +81,18 @@
       "salad": 16.4,
       "sandwich": 24.3,
       "tea": 11.5
-    },
-    "Unknown": {
-      "coffee": 25.6,
-      "cookie": 4.6,
-      "donut": 5.5,
-      "juice": 5.8,
-      "refresher": 8.4,
-      "salad": 14.0,
-      "sandwich": 25.1,
-      "tea": 11.0
     }
   },
   "top_product_per_province": {
     "BC": "sandwich",
     "MB": "coffee",
     "NL": "sandwich",
-    "SK": "sandwich",
-    "Unknown": "coffee"
+    "SK": "sandwich"
   },
   "bottom_product_per_province": {
     "BC": "donut",
     "MB": "donut",
     "NL": "donut",
-    "SK": "donut",
-    "Unknown": "cookie"
+    "SK": "donut"
   }
 }
