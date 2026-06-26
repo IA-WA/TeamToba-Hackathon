@@ -1,5 +1,6 @@
 from .models import TotalSalesPrediction, ProvinceSalesPrediction, ItemSalesPrediction
 
+
 class MLForecastService:
     def get_forecast_metrics(self, start_date, end_date, metrics):
         response_payload = {
@@ -26,48 +27,51 @@ class MLForecastService:
         queryset = TotalSalesPrediction.objects.filter(
             transaction_date__range=[start_date, end_date]
         )
-        
+
         final_list = []
         for record in queryset:
             data_dict = {
                 "date": str(record.transaction_date),
                 "predicted_total": float(record.totals),
-                "expected_difference": float(record.difference)
+                "actual_2023": float(record.actual_2023),
+                "projected_growth": float(record.projected_growth),
             }
             final_list.append(data_dict)
-            
+
         return final_list
 
     def _get_province_predictions(self, start_date, end_date):
         queryset = ProvinceSalesPrediction.objects.filter(
             transaction_date__range=[start_date, end_date]
         )
-        
+
         final_list = []
         for record in queryset:
             data_dict = {
                 "date": str(record.transaction_date),
                 "province": record.province,
                 "predicted_total": float(record.totals),
-                "expected_difference": float(record.difference)
+                "actual_2023": float(record.actual_2023),
+                "projected_growth": float(record.projected_growth),
             }
             final_list.append(data_dict)
-            
+
         return final_list
 
     def _get_item_predictions(self, start_date, end_date):
         queryset = ItemSalesPrediction.objects.filter(
             transaction_date__range=[start_date, end_date]
         )
-        
+
         final_list = []
         for record in queryset:
             data_dict = {
                 "date": str(record.transaction_date),
                 "item": record.item,
                 "predicted_total": float(record.totals),
-                "expected_difference": float(record.difference)
+                "actual_2023": float(record.actual_2023),
+                "projected_growth": float(record.projected_growth),
             }
             final_list.append(data_dict)
-            
+
         return final_list
