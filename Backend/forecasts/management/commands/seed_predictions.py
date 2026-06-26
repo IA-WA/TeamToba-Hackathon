@@ -29,7 +29,7 @@ def default_prediction_path(filename):
 
 
 class Command(BaseCommand):
-    help = "Seed mock sales prediction data from prediction CSV exports."
+    help = "Seed sales prediction data from prediction CSV exports."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -126,9 +126,9 @@ class Command(BaseCommand):
                 predictions.append(
                     TotalSalesPrediction(
                         transaction_date=self._parse_date(row["Transaction Date"]),
-                        totals=self._parse_decimal(row["Predicted"]),
+                        predicted=self._parse_decimal(row["Predicted"]),
                         actual_2023=self._parse_decimal(row["Actual 2023"]),
-                        projected_growth=self._parse_decimal(row["Projected Growth"]),
+                        projected_change=self._parse_decimal(row["Projected Growth"]),
                     )
                 )
             except (InvalidOperation, KeyError, ValueError) as exc:
@@ -143,9 +143,9 @@ class Command(BaseCommand):
                     ProvinceSalesPrediction(
                         transaction_date=self._parse_date(row["Transaction Date"]),
                         province=row["Province"],
-                        totals=self._parse_decimal(row["Predicted"]),
+                        predicted=self._parse_decimal(row["Predicted"]),
                         actual_2023=self._parse_decimal(row["Actual 2023"]),
-                        projected_growth=self._parse_decimal(row["Projected Growth"]),
+                        projected_change=self._parse_decimal(row["Projected Growth"]),
                     )
                 )
             except (InvalidOperation, KeyError, ValueError) as exc:
@@ -162,9 +162,9 @@ class Command(BaseCommand):
                     ItemSalesPrediction(
                         transaction_date=self._parse_date(row["Transaction Date"]),
                         item=row["Item"],
-                        totals=self._parse_decimal(row["Predicted"]),
+                        predicted=self._parse_decimal(row["Predicted"]),
                         actual_2023=self._parse_decimal(row["Actual 2023"]),
-                        projected_growth=self._parse_decimal(row["Projected Growth"]),
+                        projected_change=self._parse_decimal(row["Projected Growth"]),
                     )
                 )
             except (InvalidOperation, KeyError, ValueError) as exc:

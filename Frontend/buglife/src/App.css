@@ -390,6 +390,19 @@
   font-weight: 800;
 }
 
+.empty-state {
+  display: grid;
+  min-height: 220px;
+  place-items: center;
+  margin: 0;
+  border: 1px dashed rgba(94, 72, 45, 0.22);
+  border-radius: 18px;
+  color: var(--muted);
+  background: var(--surface-strong);
+  font-weight: 800;
+  text-align: center;
+}
+
 .chart-tooltip {
   display: grid;
   gap: 4px;
@@ -551,11 +564,6 @@
 .toggle-row input {
   width: auto;
   min-height: auto;
-}
-
-.recommendations {
-  display: grid;
-  gap: 16px;
 }
 
 .insight-card,

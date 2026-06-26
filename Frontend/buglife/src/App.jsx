@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { DashboardShell } from './components/dashboard/DashboardShell'
 import { DASHBOARD_VIEW_IDS } from './constants/appConstants'
 import { useAuthToken } from './hooks/useAuthToken'
-import { AiQueryPage } from './pages/AiQueryPage'
 import { ForecastingPage } from './pages/ForecastingPage'
 import { HistoricalAnalysisPage } from './pages/HistoricalAnalysisPage'
 import { LoginPage } from './pages/LoginPage'
@@ -42,10 +41,6 @@ function ActiveDashboardPage({ activeDashboardView, onNavigateDashboard }) {
 
   if (activeDashboardView === DASHBOARD_VIEW_IDS.HISTORICAL_ANALYSIS) {
     return <HistoricalAnalysisPage />
-  }
-
-  if (activeDashboardView === DASHBOARD_VIEW_IDS.AI_QUERY) {
-    return <AiQueryPage />
   }
 
   return <OverviewPage onNavigateDashboard={onNavigateDashboard} />

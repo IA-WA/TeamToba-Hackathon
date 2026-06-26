@@ -1,43 +1,81 @@
 import { useState } from 'react'
-import { ChartCard } from '../components/common/ChartCard'
-import { ForecastBars } from '../components/common/ForecastBars'
 import { BarList } from '../components/common/BarList'
+import { ChartCard } from '../components/common/ChartCard'
 import { ChartLoading } from '../components/common/ChartLoading'
-import { FORECASTING_TEXT } from '../constants/uiText'
+import { KpiGrid } from '../components/common/KpiGrid'
+import { ForecastCategoryBarChart } from '../components/forecast/ForecastCategoryBarChart'
+import { ForecastChangeBarChart } from '../components/forecast/ForecastChangeBarChart'
+import { ForecastRevenueLineChart } from '../components/forecast/ForecastRevenueLineChart'
 import { useForecastData } from '../hooks/useForecastData'
 
 const FORECAST_RANGES = {
-  'h1-2024': { start: '2024-01-01', end: '2024-06-30', label: 'Jan–Jun 2024' },
-  'h2-2024': { start: '2024-07-01', end: '2024-12-31', label: 'Jul–Dec 2024' },
-  'full-2024': { start: '2024-01-01', end: '2024-12-31', label: 'Full Year 2024' },
-  'q1-2024': { start: '2024-01-01', end: '2024-03-31', label: 'Q1 2024' },
-  'q2-2024': { start: '2024-04-01', end: '2024-06-30', label: 'Q2 2024' },
-  'q3-2024': { start: '2024-07-01', end: '2024-09-30', label: 'Q3 2024' },
-  'q4-2024': { start: '2024-10-01', end: '2024-12-31', label: 'Q4 2024' },
+  'q1-2024': { end: '2024-03-31', label: 'Q1 2024', start: '2024-01-01' },
+  'q2-2024': { end: '2024-06-30', label: 'Q2 2024', start: '2024-04-01' },
+  'q3-2024': { end: '2024-09-30', label: 'Q3 2024', start: '2024-07-01' },
+  'q4-2024': { end: '2024-12-31', label: 'Q4 2024', start: '2024-10-01' },
+  'h1-2024': { end: '2024-06-30', label: 'H1 2024', start: '2024-01-01' },
+  'h2-2024': { end: '2024-12-31', label: 'H2 2024', start: '2024-07-01' },
+  'full-2024': { end: '2024-12-31', label: 'Full Year 2024', start: '2024-01-01' },
 }
 
+const FORECAST_VIEWS = {
+  item: 'Product',
+  province: 'Province',
+  total: 'Total',
+}
+
+const TIME_GRAINS = {
+  day: 'Day',
+  month: 'Month',
+  quarter: 'Quarter',
+}
+
+const METRICS = {
+  actual_2023: '2023 actual',
+  predicted: 'Predicted sales',
+  projected_change: 'Change vs 2023',
+  projected_change_percent: 'Growth %',
+}
+
+const LIMIT_OPTIONS = [3, 5, 8, 10]
+
 export function ForecastingPage() {
-  const [startDate, setStartDate] = useState('2024-01-01')
-  const [endDate, setEndDate] = useState('2024-06-30')
+  const [rangeKey, setRangeKey] = useState('full-2024')
+  const [dimension, setDimension] = useState('total')
+  const [timeGrain, setTimeGrain] = useState('month')
+  const [metric, setMetric] = useState('predicted')
+  const [selectedItem, setSelectedItem] = useState('')
+  const [selectedProvince, setSelectedProvince] = useState('')
+  const [limit, setLimit] = useState(5)
+  const selectedRange = FORECAST_RANGES[rangeKey]
+  const { error, forecastData, forecastOptions, isLoading, isOptionsLoading } = useForecastData({
+    dimension,
+    endDate: selectedRange.end,
+    limit,
+    metric,
+    selectedItem,
+    selectedProvince,
+    startDate: selectedRange.start,
+    timeGrain,
+  })
+  const hasTrendData = (forecastData?.trendData?.length ?? 0) > 0
+  const hasRankedData = (forecastData?.rankedSeries?.length ?? 0) > 0
+  const hasCategoryData = dimension !== 'total' && (forecastData?.categoryChartData?.length ?? 0) > 0
+  const changeDataKey = metric === 'projected_change_percent'
+    ? 'projected_change_percent'
+    : 'projected_change'
+  const changeTitle = changeDataKey === 'projected_change_percent'
+    ? 'Growth vs 2023'
+    : 'Change vs 2023'
 
-  const { error, isLoading, forecastData } = useForecastData(startDate, endDate)
-
-  function handleRangeChange(e) {
-    const range = FORECAST_RANGES[e.target.value]
-    if (range) {
-      setStartDate(range.start)
-      setEndDate(range.end)
-    }
+  function handleDimensionChange(event) {
+    setDimension(event.target.value)
+    setSelectedItem('')
+    setSelectedProvince('')
   }
-
-  const projectedRevenue = forecastData?.totalProjectedRevenue
-    ? `$${(forecastData.totalProjectedRevenue / 1000).toFixed(1)}K`
-    : '$—'
 
   return (
     <div className="view-stack">
-
-      {/* Filter */}
       <section className="filter-panel" aria-label="Forecasting filters">
         <div>
           <p className="eyebrow">Forecasting filters</p>
@@ -45,81 +83,154 @@ export function ForecastingPage() {
         <div className="filter-grid">
           <label>
             Date range
-            <select defaultValue="h1-2024" onChange={handleRangeChange}>
-              <option value="h1-2024">Jan–Jun 2024</option>
-              <option value="h2-2024">Jul–Dec 2024</option>
-              <option value="full-2024">Full Year 2024</option>
-              <option value="q1-2024">Q1 2024</option>
-              <option value="q2-2024">Q2 2024</option>
-              <option value="q3-2024">Q3 2024</option>
-              <option value="q4-2024">Q4 2024</option>
+            <select value={rangeKey} onChange={(event) => setRangeKey(event.target.value)}>
+              {Object.entries(FORECAST_RANGES).map(([key, range]) => (
+                <option key={key} value={key}>{range.label}</option>
+              ))}
             </select>
           </label>
+          <label>
+            Forecast view
+            <select value={dimension} onChange={handleDimensionChange}>
+              {Object.entries(FORECAST_VIEWS).map(([key, label]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Time grain
+            <select value={timeGrain} onChange={(event) => setTimeGrain(event.target.value)}>
+              {Object.entries(TIME_GRAINS).map(([key, label]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Metric
+            <select value={metric} onChange={(event) => setMetric(event.target.value)}>
+              {Object.entries(METRICS).map(([key, label]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+          </label>
+          {dimension === 'item' && (
+            <label>
+              Product
+              <select
+                disabled={isOptionsLoading}
+                value={selectedItem}
+                onChange={(event) => setSelectedItem(event.target.value)}
+              >
+                <option value="">All products</option>
+                {(forecastOptions.items ?? []).map((item) => (
+                  <option key={item} value={item}>{formatFilterLabel(item)}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {dimension === 'province' && (
+            <label>
+              Province
+              <select
+                disabled={isOptionsLoading}
+                value={selectedProvince}
+                onChange={(event) => setSelectedProvince(event.target.value)}
+              >
+                <option value="">All provinces</option>
+                {(forecastOptions.provinces ?? []).map((province) => (
+                  <option key={province} value={province}>{province}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {dimension !== 'total' && (
+            <label>
+              Top N
+              <select
+                value={limit}
+                onChange={(event) => setLimit(Number(event.target.value))}
+              >
+                {LIMIT_OPTIONS.map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       </section>
 
       {error && <p className="data-error">{error}</p>}
+      {forecastData?.kpiCards?.length ? <KpiGrid items={forecastData.kpiCards} /> : null}
 
       <section className="dashboard-grid">
-
-        {/* Main forecast bar chart */}
         <ChartCard
-          title={FORECASTING_TEXT.FORECAST_TITLE}
-          description="Monthly predicted revenue from ML model"
+          title={`${FORECAST_VIEWS[dimension]} forecast trend`}
+          description={`${selectedRange.label} ${TIME_GRAINS[timeGrain].toLowerCase()} forecast compared with 2023 actuals`}
           className="span-2"
         >
           {isLoading ? (
             <ChartLoading />
+          ) : hasTrendData ? (
+            <ForecastRevenueLineChart data={forecastData.trendData} />
           ) : (
-            <ForecastBars data={forecastData?.forecastBars ?? []} />
+            <p className="empty-state">No forecast data found for the selected filters.</p>
           )}
         </ChartCard>
 
-        {/* Projected revenue KPI */}
-        <div className="insight-card featured">
-          <p className="eyebrow">{FORECASTING_TEXT.PROJECTED_REVENUE_LABEL}</p>
-          <strong>{projectedRevenue}</strong>
-          <p>ML model prediction for selected period. Based on 2023 historical patterns.</p>
-        </div>
-
-        {/* Product forecast */}
         <ChartCard
-          title="Predicted Product Revenue"
-          description="Top items by forecasted sales"
+          title={dimension === 'total' ? 'Peak forecast periods' : `${FORECAST_VIEWS[dimension]} ranking`}
+          description={`${METRICS[metric]} for the selected forecast window`}
         >
           {isLoading ? (
             <ChartLoading />
+          ) : hasRankedData ? (
+            <BarList data={forecastData.rankedSeries} />
           ) : (
-            <BarList data={forecastData?.itemSeries ?? []} />
+            <p className="empty-state">No ranked forecast data available.</p>
           )}
         </ChartCard>
 
-        {/* Province forecast */}
+        {dimension !== 'total' && (
+          <ChartCard
+            title={`2024 vs 2023 by ${FORECAST_VIEWS[dimension].toLowerCase()}`}
+            description={`Top ${limit} forecasted ${FORECAST_VIEWS[dimension].toLowerCase()} values`}
+            className="span-2"
+          >
+            {isLoading ? (
+              <ChartLoading />
+            ) : hasCategoryData ? (
+              <ForecastCategoryBarChart data={forecastData.categoryChartData} />
+            ) : (
+              <p className="empty-state">No category forecast data available.</p>
+            )}
+          </ChartCard>
+        )}
+
         <ChartCard
-          title="Predicted Regional Revenue"
-          description="Forecast by province"
+          title={changeTitle}
+          description={`${selectedRange.label} variance from the matching 2023 baseline`}
+          className={dimension === 'total' ? 'span-2' : ''}
         >
           {isLoading ? (
             <ChartLoading />
+          ) : hasTrendData ? (
+            <ForecastChangeBarChart
+              data={forecastData.changeData}
+              dataKey={changeDataKey}
+              name={changeTitle}
+            />
           ) : (
-            <BarList data={forecastData?.provinceSeries ?? []} />
+            <p className="empty-state">No variance data available.</p>
           )}
         </ChartCard>
-
-        {/* Assumptions */}
-        <ChartCard
-          title={FORECASTING_TEXT.ASSUMPTIONS_TITLE}
-          description={FORECASTING_TEXT.ASSUMPTIONS_DESCRIPTION}
-        >
-          <ul className="plain-list">
-            <li>Uses cleaned 2023 historical transaction data as training baseline.</li>
-            <li>Model captures weekly and seasonal patterns from past performance.</li>
-            <li>Projected growth column shows expected change vs same period in 2023.</li>
-            <li>Forecast should be treated as directional, not exact.</li>
-          </ul>
-        </ChartCard>
-
       </section>
     </div>
   )
+}
+
+function formatFilterLabel(value) {
+  return value
+    .split(' ')
+    .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+    .join(' ')
 }

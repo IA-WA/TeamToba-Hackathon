@@ -70,7 +70,6 @@ export function LoginPage({ onLoginSuccess }) {
               : LOGIN_TEXT.SIGN_IN_BUTTON}
           </button>
           {errorMessage && <p className="form-error">{errorMessage}</p>}
-          <p className="form-note">{LOGIN_TEXT.FORM_NOTE}</p>
         </form>
       </section>
     </main>

@@ -21,6 +21,7 @@ from analysis.views import HistoricalAnalyticsView
 urlpatterns = [
     path('MLForecastService/',DemandForecastView.as_view(),name="MLForecastService"),
     path('historicalAnalyticsView/',HistoricalAnalyticsView.as_view(),name="Historical_Analytics"),
+    path("api/forecasts/", include("forecasts.urls")),
     path('admin/', admin.site.urls),
     path("api-auth/", include("rest_framework.urls")),
     path("api/auth/", include("dj_rest_auth.urls")),

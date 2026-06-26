@@ -1,103 +1,278 @@
-import { API_BASE_URL } from '../constants/appConstants'
+import { API_BASE_URL, AUTH_TOKEN_STORAGE_KEY } from '../constants/appConstants'
+import { formatCurrency } from '../utils/formatUtils'
 
-export async function fetchForecastData(startDate = '2024-01-01', endDate = '2024-06-30') {
-  const response = await fetch(`${API_BASE_URL}/MLForecastService/`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+const DEFAULT_SUMMARY = {
+  actual_2023_total: 0,
+  predicted_total: 0,
+  projected_change: 0,
+  projected_change_percent: 0,
+}
+
+const DIMENSION_LABELS = {
+  item: 'Product',
+  province: 'Province',
+  total: 'Total',
+}
+
+const METRIC_LABELS = {
+  actual_2023: '2023 actual',
+  predicted: 'Predicted sales',
+  projected_change: 'Change vs 2023',
+  projected_change_percent: 'Growth',
+}
+
+const TIME_GRAIN_LABELS = {
+  day: 'Daily',
+  month: 'Monthly',
+  quarter: 'Quarterly',
+}
+
+export async function fetchForecastOptions() {
+  const response = await fetch(`${API_BASE_URL}/api/forecasts/options/`, {
+    headers: getRequestHeaders(),
+  })
+
+  if (!response.ok) throw new Error('Failed to fetch forecast options')
+
+  return response.json()
+}
+
+export async function fetchForecastData(params = {}) {
+  const {
+    dimension = 'total',
+    endDate = '2024-06-30',
+    limit = 5,
+    metric = 'predicted',
+    selectedItem = '',
+    selectedProvince = '',
+    startDate = '2024-01-01',
+    timeGrain = 'month',
+  } = params
+
+  const response = await fetch(`${API_BASE_URL}/api/forecasts/query/`, {
     body: JSON.stringify({
-      forecast_start_date: startDate,
-      forecast_end_date: endDate,
-      metrics: ['predicted_total_sales', 'predicted_sales_by_province', 'predicted_item_sales'],
+      date_range: {
+        end: endDate,
+        start: startDate,
+      },
+      dimension,
+      filters: {
+        items: dimension === 'item' && selectedItem ? [selectedItem] : [],
+        provinces: dimension === 'province' && selectedProvince ? [selectedProvince] : [],
+      },
+      limit,
+      metric,
+      time_grain: timeGrain,
     }),
+    headers: getRequestHeaders(),
+    method: 'POST',
   })
 
   if (!response.ok) throw new Error('Failed to fetch forecast data')
 
   const json = await response.json()
-  return normalizeForecastData(json)
+  return normalizeForecastData(json, params)
 }
 
-function normalizeForecastData(json) {
-  const data = json.data
+function getRequestHeaders() {
+  const headers = { 'Content-Type': 'application/json' }
+  const token = localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)
 
-  // ── Total sales — aggregate by month ──────────────────────
-  const totalByMonth = {}
-  const actual2023ByMonth = {}
-
-  for (const record of data.predicted_total_sales || []) {
-    const month = record.date.slice(0, 7) // "2024-01"
-    totalByMonth[month] = (totalByMonth[month] || 0) + record.predicted_total
-    actual2023ByMonth[month] = (actual2023ByMonth[month] || 0) + record.expected_difference
+  if (token) {
+    headers.Authorization = `Token ${token}`
   }
 
-  const monthLabels = {
-    '2024-01': 'Jan', '2024-02': 'Feb', '2024-03': 'Mar',
-    '2024-04': 'Apr', '2024-05': 'May', '2024-06': 'Jun',
-    '2024-07': 'Jul', '2024-08': 'Aug', '2024-09': 'Sep',
-    '2024-10': 'Oct', '2024-11': 'Nov', '2024-12': 'Dec',
-  }
+  return headers
+}
 
-  const months = Object.keys(totalByMonth).sort()
-  const maxValue = Math.max(...Object.values(totalByMonth))
-
-  // For ForecastBars component
-  const forecastBars = months.map((month) => ({
-    label: monthLabels[month] ?? month,
-    value: Math.round((totalByMonth[month] / maxValue) * 100),
-    type: 'forecast',
-  }))
-
-  // Total projected revenue
-  const totalProjectedRevenue = Object.values(totalByMonth).reduce((a, b) => a + b, 0)
-
-  // ── Items — aggregate by item ──────────────────────────────
-  const itemTotals = {}
-  for (const record of data.predicted_item_sales || []) {
-    itemTotals[record.item] = (itemTotals[record.item] || 0) + record.predicted_total
-  }
-
-  const itemSeries = Object.entries(itemTotals)
-    .sort((a, b) => b[1] - a[1])
-    .map(([item, total]) => ({
-      key: item,
-      label: item.charAt(0).toUpperCase() + item.slice(1),
-      value: total,
-      amount: `$${(total / 1000).toFixed(1)}K`,
-    }))
-
-  const maxItem = itemSeries.length > 0 ? Math.max(...itemSeries.map(i => i.value)) : 1
-  const itemSeriesNormalized = itemSeries.map(i => ({
-    ...i,
-    value: Math.round((i.value / maxItem) * 100),
-  }))
-
-  // ── Provinces — aggregate by province ─────────────────────
-  const provinceTotals = {}
-  for (const record of data.predicted_sales_by_province || []) {
-    if (record.province === 'Unknown') continue
-    provinceTotals[record.province] = (provinceTotals[record.province] || 0) + record.predicted_total
-  }
-
-  const provinceSeries = Object.entries(provinceTotals)
-    .sort((a, b) => b[1] - a[1])
-    .map(([province, total]) => ({
-      key: province,
-      label: province,
-      value: total,
-      amount: `$${(total / 1000).toFixed(1)}K`,
-    }))
-
-  const maxProvince = provinceSeries.length > 0 ? Math.max(...provinceSeries.map(p => p.value)) : 1
-  const provinceSeriesNormalized = provinceSeries.map(p => ({
-    ...p,
-    value: Math.round((p.value / maxProvince) * 100),
-  }))
+function normalizeForecastData(json, params) {
+  const metadata = json.metadata ?? {}
+  const summary = { ...DEFAULT_SUMMARY, ...(json.summary ?? {}) }
+  const rows = json.data ?? []
+  const dimension = metadata.dimension ?? params.dimension ?? 'total'
+  const metric = metadata.metric ?? params.metric ?? 'predicted'
+  const timeGrain = metadata.time_grain ?? params.timeGrain ?? 'month'
+  const trendData = buildTrendData(rows, timeGrain)
+  const rankedData = buildRankedData(rows, dimension, metric, timeGrain)
+  const categoryChartData = dimension === 'total' ? [] : rankedData
+  const topResult = rankedData[0]
 
   return {
-    forecastBars,
-    totalProjectedRevenue,
-    itemSeries: itemSeriesNormalized,
-    provinceSeries: provinceSeriesNormalized,
-    monthlyTotals: totalByMonth,
+    categoryChartData,
+    changeData: trendData,
+    dimensionLabel: DIMENSION_LABELS[dimension],
+    kpiCards: buildKpiCards(summary, topResult, dimension, metric, timeGrain),
+    metadata,
+    metric,
+    metricLabel: METRIC_LABELS[metric],
+    rankedSeries: buildRankedSeries(rankedData, metric),
+    summary,
+    timeGrainLabel: TIME_GRAIN_LABELS[timeGrain],
+    trendData,
   }
+}
+
+function buildTrendData(rows, timeGrain) {
+  const totalsByPeriod = new Map()
+
+  for (const row of rows) {
+    const period = row.date
+    const aggregate = getAggregate(totalsByPeriod, period, formatPeriodLabel(period, timeGrain))
+    addForecastValues(aggregate, row)
+  }
+
+  return Array.from(totalsByPeriod.values())
+    .sort((a, b) => a.key.localeCompare(b.key))
+    .map(addChangePercent)
+}
+
+function buildRankedData(rows, dimension, metric, timeGrain) {
+  if (dimension === 'total') {
+    return buildTrendData(rows, timeGrain)
+      .sort((a, b) => getMetricValue(b, metric) - getMetricValue(a, metric))
+  }
+
+  const entityField = dimension === 'province' ? 'province' : 'item'
+  const totalsByEntity = new Map()
+
+  for (const row of rows) {
+    const entity = row[entityField] ?? 'Unknown'
+    const aggregate = getAggregate(totalsByEntity, entity, formatEntityLabel(entity, dimension))
+    addForecastValues(aggregate, row)
+  }
+
+  return Array.from(totalsByEntity.values())
+    .map(addChangePercent)
+    .sort((a, b) => getMetricValue(b, metric) - getMetricValue(a, metric))
+}
+
+function buildRankedSeries(rankedData, metric) {
+  const maxValue = Math.max(
+    ...rankedData.map((item) => Math.abs(getMetricValue(item, metric))),
+    0
+  )
+
+  return rankedData.map((item) => ({
+    amount: formatMetricValue(getMetricValue(item, metric), metric),
+    key: item.key,
+    label: item.label,
+    value: maxValue ? Math.round((Math.abs(getMetricValue(item, metric)) / maxValue) * 100) : 0,
+  }))
+}
+
+function buildKpiCards(summary, topResult, dimension, metric, timeGrain) {
+  return [
+    {
+      change: `${TIME_GRAIN_LABELS[timeGrain]} forecast view`,
+      label: 'Projected Sales',
+      tone: 'green',
+      value: formatCurrency(summary.predicted_total),
+    },
+    {
+      change: 'Same period last year',
+      label: '2023 Baseline',
+      tone: 'gold',
+      value: formatCurrency(summary.actual_2023_total),
+    },
+    {
+      change: `${formatSignedPercent(summary.projected_change_percent)} vs 2023`,
+      label: 'Change vs 2023',
+      tone: summary.projected_change >= 0 ? 'green' : 'brown',
+      value: formatSignedCurrency(summary.projected_change),
+    },
+    {
+      change: topResult
+        ? `${formatMetricValue(getMetricValue(topResult, metric), metric)} ${METRIC_LABELS[metric].toLowerCase()}`
+        : 'No forecast records',
+      label: getTopResultLabel(dimension),
+      tone: 'brown',
+      value: topResult?.label ?? 'No data',
+    },
+  ]
+}
+
+function getAggregate(map, key, label) {
+  if (!map.has(key)) {
+    map.set(key, {
+      actual_2023: 0,
+      key,
+      label,
+      predicted: 0,
+      projected_change: 0,
+      projected_change_percent: 0,
+    })
+  }
+
+  return map.get(key)
+}
+
+function addForecastValues(aggregate, row) {
+  aggregate.predicted += Number(row.predicted) || 0
+  aggregate.actual_2023 += Number(row.actual_2023) || 0
+  aggregate.projected_change += Number(row.projected_change) || 0
+}
+
+function addChangePercent(item) {
+  return {
+    ...item,
+    projected_change_percent: item.actual_2023
+      ? (item.projected_change / item.actual_2023) * 100
+      : 0,
+  }
+}
+
+function getMetricValue(item, metric) {
+  if (metric === 'actual_2023') return item.actual_2023
+  if (metric === 'projected_change') return item.projected_change
+  if (metric === 'projected_change_percent') return item.projected_change_percent
+
+  return item.predicted
+}
+
+function getTopResultLabel(dimension) {
+  if (dimension === 'item') return 'Top Product'
+  if (dimension === 'province') return 'Top Province'
+
+  return 'Peak Period'
+}
+
+function formatMetricValue(value, metric) {
+  if (metric === 'projected_change_percent') return formatSignedPercent(value)
+  if (metric === 'projected_change') return formatSignedCurrency(value)
+
+  return formatCurrency(value)
+}
+
+function formatSignedCurrency(value) {
+  if (value > 0) return `+${formatCurrency(value)}`
+
+  return formatCurrency(value)
+}
+
+function formatSignedPercent(value) {
+  const sign = value > 0 ? '+' : ''
+  return `${sign}${value.toFixed(1)}%`
+}
+
+function formatPeriodLabel(period, timeGrain) {
+  const date = new Date(`${period}T00:00:00`)
+
+  if (timeGrain === 'quarter') {
+    return `Q${Math.floor(date.getMonth() / 3) + 1} ${date.getFullYear()}`
+  }
+
+  if (timeGrain === 'day') {
+    return date.toLocaleDateString('en-CA', { day: 'numeric', month: 'short' })
+  }
+
+  return date.toLocaleDateString('en-CA', { month: 'short' })
+}
+
+function formatEntityLabel(value, dimension) {
+  if (dimension === 'province') return value
+
+  return value
+    .split(' ')
+    .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+    .join(' ')
 }

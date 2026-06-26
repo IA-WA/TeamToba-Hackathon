@@ -67,21 +67,3 @@ export const provinceRevenuePreview = [
   { amount: '$15.9K', label: 'MB', value: 57 },
   { amount: '$3.4K', label: 'Unknown', value: 12 },
 ]
-
-export const fallbackRecommendations = [
-  {
-    body: 'Weekday sales carry the business. Use staffing and inventory plans that match stronger weekday demand.',
-    meta: 'Demand / High impact',
-    title: 'Protect weekday momentum',
-  },
-  {
-    body: 'The top two products represent the clearest merchandising and bundling opportunity.',
-    meta: 'Product / High impact',
-    title: 'Treat sandwiches and coffee as anchors',
-  },
-  {
-    body: 'BC is the strongest region. Use it as the first place to inspect product mix and operating patterns.',
-    meta: 'Regional / High impact',
-    title: 'Study BC playbooks',
-  },
-]

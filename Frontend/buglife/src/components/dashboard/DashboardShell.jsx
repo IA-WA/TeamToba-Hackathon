@@ -39,12 +39,6 @@ export function DashboardShell({
             </button>
           ))}
         </nav>
-
-        <div className="sidebar-note">
-          <span>{DASHBOARD_TEXT.TOKEN_AUTH_LABEL}</span>
-          <strong>{DASHBOARD_TEXT.TOKEN_AUTH_TITLE}</strong>
-          <p>{DASHBOARD_TEXT.TOKEN_AUTH_BODY}</p>
-        </div>
       </aside>
 
       <main className="dashboard">

@@ -8,10 +8,7 @@ import { KpiGrid } from '../components/common/KpiGrid'
 import {
   DASHBOARD_VIEW_IDS,
 } from '../constants/appConstants'
-import {
-  fallbackKpiCards,
-  fallbackRecommendations,
-} from '../constants/mockDashboardData'
+import { fallbackKpiCards } from '../constants/mockDashboardData'
 import { OVERVIEW_CHART_TEXT, OVERVIEW_TEXT } from '../constants/uiText'
 import { useOverviewData } from '../hooks/useOverviewData'
 
@@ -80,28 +77,6 @@ export function OverviewPage({ onNavigateDashboard }) {
           )}
         </ChartCard>
       </section>
-
-      <RecommendationsSection items={overviewData?.recommendations} />
     </div>
-  )
-}
-
-function RecommendationsSection({ items = fallbackRecommendations }) {
-  return (
-    <section className="recommendations">
-      <div className="section-heading">
-        <p className="eyebrow">{OVERVIEW_TEXT.RECOMMENDATION_EYEBROW}</p>
-        <h2>{OVERVIEW_TEXT.RECOMMENDATION_TITLE}</h2>
-      </div>
-      <div className="recommendation-grid">
-        {items.map((recommendation) => (
-          <article className="insight-card" key={recommendation.title}>
-            <span className="card-meta">{recommendation.meta}</span>
-            <h3>{recommendation.title}</h3>
-            <p>{recommendation.body}</p>
-          </article>
-        ))}
-      </div>
-    </section>
   )
 }
