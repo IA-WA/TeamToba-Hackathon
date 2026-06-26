@@ -1,24 +1,29 @@
 import { API_BASE_URL, AUTH_TOKEN_STORAGE_KEY } from '../constants/appConstants'
 
-export async function fetchHistoricalData(startDate, endDate) {
+export async function fetchHistoricalData(startDate, endDate, province = null) {
   const token = localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)
-  
+
+  const body = {
+    start_date: startDate,
+    end_date: endDate,
+    metrics: ['total_sales', 'sales_by_province', 'sales_by_location', 'top_items'],
+  }
+
+  // Add province filter if selected
+  if (province) {
+    body.branches = [province]
+  }
+
   const response = await fetch(`${API_BASE_URL}/historicalAnalyticsView/`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Token ${token}`,
     },
-    body: JSON.stringify({
-      start_date: startDate,
-      end_date: endDate,
-      metrics: ['total_sales', 'sales_by_province', 'sales_by_location', 'top_items'],
-    }),
+    body: JSON.stringify(body),
   })
 
-  if (!response.ok) {
-    throw new Error('Failed to fetch historical data')
-  }
+  if (!response.ok) throw new Error('Failed to fetch historical data')
 
   const json = await response.json()
   return normalizeHistoricalData(json)
@@ -27,7 +32,6 @@ export async function fetchHistoricalData(startDate, endDate) {
 function normalizeHistoricalData(json) {
   const data = json.data
 
-  // Products bar list
   const productSeries = data.top_items.map((item) => ({
     key: item.item,
     label: item.item.charAt(0).toUpperCase() + item.item.slice(1),
@@ -40,7 +44,6 @@ function normalizeHistoricalData(json) {
     value: Math.round((p.value / maxProduct) * 100),
   }))
 
-  // Province bar list — exclude Unknown
   const provinceSeries = data.sales_by_province
     .filter((p) => p.province !== 'Unknown')
     .sort((a, b) => b.total_sales - a.total_sales)
@@ -57,7 +60,6 @@ function normalizeHistoricalData(json) {
     value: Math.round((p.value / maxProvince) * 100),
   }))
 
-  // KPI cards
   const kpiCards = [
     {
       label: 'Total Revenue',
@@ -85,9 +87,5 @@ function normalizeHistoricalData(json) {
     },
   ]
 
-  return {
-    kpiCards,
-    productSeries: productSeriesNormalized,
-    provinceSeries: provinceSeriesNormalized,
-  }
+  return { kpiCards, productSeries: productSeriesNormalized, provinceSeries: provinceSeriesNormalized }
 }

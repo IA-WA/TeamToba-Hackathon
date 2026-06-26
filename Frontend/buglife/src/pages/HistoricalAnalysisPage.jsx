@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ChartCard } from '../components/common/ChartCard'
 import { KpiGrid } from '../components/common/KpiGrid'
 import { BarList } from '../components/common/BarList'
@@ -9,11 +10,21 @@ import { HISTORICAL_ANALYSIS_TEXT } from '../constants/uiText'
 import { useHistoricalData } from '../hooks/useHistoricalData'
 
 export function HistoricalAnalysisPage() {
-  const { error, isLoading, historicalData } = useHistoricalData()
+  const [startDate, setStartDate] = useState('2023-01-01')
+  const [endDate, setEndDate] = useState('2023-12-31')
+  const [province, setProvince] = useState(null)
+
+  const { error, isLoading, historicalData } = useHistoricalData(startDate, endDate, province)
+
+  function handleFiltersChange(newFilters) {
+    if (newFilters.startDate) setStartDate(newFilters.startDate)
+    if (newFilters.endDate) setEndDate(newFilters.endDate)
+    if ('province' in newFilters) setProvince(newFilters.province)
+  }
 
   return (
     <div className="view-stack">
-      <FilterPanel context="Historical analysis" />
+      <FilterPanel context="Historical analysis" onFiltersChange={handleFiltersChange} />
 
       {error && <p className="data-error">{error}</p>}
 
@@ -32,22 +43,14 @@ export function HistoricalAnalysisPage() {
           title={HISTORICAL_ANALYSIS_TEXT.PRODUCT_TITLE}
           description={HISTORICAL_ANALYSIS_TEXT.PRODUCT_DESCRIPTION}
         >
-          {isLoading ? (
-            <ChartLoading />
-          ) : (
-            <BarList data={historicalData?.productSeries ?? []} />
-          )}
+          {isLoading ? <ChartLoading /> : <BarList data={historicalData?.productSeries ?? []} />}
         </ChartCard>
 
         <ChartCard
           title={HISTORICAL_ANALYSIS_TEXT.REGION_TITLE}
           description={HISTORICAL_ANALYSIS_TEXT.REGION_DESCRIPTION}
         >
-          {isLoading ? (
-            <ChartLoading />
-          ) : (
-            <BarList data={historicalData?.provinceSeries ?? []} />
-          )}
+          {isLoading ? <ChartLoading /> : <BarList data={historicalData?.provinceSeries ?? []} />}
         </ChartCard>
       </section>
     </div>
