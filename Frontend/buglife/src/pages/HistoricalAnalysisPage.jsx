@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { ChartCard } from '../components/common/ChartCard'
 import { KpiGrid } from '../components/common/KpiGrid'
-import { BarList } from '../components/common/BarList'
-import { MiniLineChart } from '../components/common/MiniLineChart'
 import { ChartLoading } from '../components/common/ChartLoading'
 import { FilterPanel } from '../components/dashboard/FilterPanel'
-import { monthlyRevenuePreview } from '../constants/mockDashboardData'
+import { MonthlyRevenueChart } from '../components/charts/MonthlyRevenueChart'
+import { ProductRevenueChart } from '../components/charts/ProductRevenueChart'
+import { RegionalRevenueChart } from '../components/charts/RegionalRevenueChart'
 import { HISTORICAL_ANALYSIS_TEXT } from '../constants/uiText'
 import { useHistoricalData } from '../hooks/useHistoricalData'
+import { useOverviewData } from '../hooks/useOverviewData'
 
 export function HistoricalAnalysisPage() {
   const [startDate, setStartDate] = useState('2023-01-01')
@@ -19,12 +20,34 @@ export function HistoricalAnalysisPage() {
     startDate, endDate, province, product
   )
 
+  // Use overview data for the monthly revenue chart
+  // since it already has the correctly formatted monthly series
+  const { overviewData } = useOverviewData()
+
   function handleFiltersChange(newFilters) {
     if (newFilters.startDate) setStartDate(newFilters.startDate)
     if (newFilters.endDate) setEndDate(newFilters.endDate)
     if ('province' in newFilters) setProvince(newFilters.province)
     if ('product' in newFilters) setProduct(newFilters.product)
   }
+
+  // Build product series for Ahmed's ProductRevenueChart
+  const productChartData = (historicalData?.productSeries ?? []).map(p => ({
+    key: p.key,
+    label: p.label,
+    value: p.value,
+    share: p.share,
+    transactions: p.transactions,
+  }))
+
+  // Build regional series for Ahmed's RegionalRevenueChart
+  const regionalChartData = (historicalData?.provinceSeries ?? []).map(p => ({
+    key: p.key,
+    label: p.label,
+    value: p.value,
+    share: p.share,
+    transactions: p.transactions,
+  }))
 
   return (
     <div className="view-stack">
@@ -37,19 +60,31 @@ export function HistoricalAnalysisPage() {
           description={HISTORICAL_ANALYSIS_TEXT.REVENUE_DESCRIPTION}
           className="span-2"
         >
-          <MiniLineChart data={monthlyRevenuePreview} />
+          {isLoading || !overviewData ? (
+            <ChartLoading />
+          ) : (
+            <MonthlyRevenueChart data={overviewData.monthlySeries} />
+          )}
         </ChartCard>
         <ChartCard
           title={HISTORICAL_ANALYSIS_TEXT.PRODUCT_TITLE}
           description={HISTORICAL_ANALYSIS_TEXT.PRODUCT_DESCRIPTION}
         >
-          {isLoading ? <ChartLoading /> : <BarList data={historicalData?.productSeries ?? []} />}
+          {isLoading ? (
+            <ChartLoading />
+          ) : (
+            <ProductRevenueChart data={productChartData} />
+          )}
         </ChartCard>
         <ChartCard
           title={HISTORICAL_ANALYSIS_TEXT.REGION_TITLE}
           description={HISTORICAL_ANALYSIS_TEXT.REGION_DESCRIPTION}
         >
-          {isLoading ? <ChartLoading /> : <BarList data={historicalData?.provinceSeries ?? []} />}
+          {isLoading ? (
+            <ChartLoading />
+          ) : (
+            <RegionalRevenueChart data={regionalChartData} />
+          )}
         </ChartCard>
       </section>
     </div>

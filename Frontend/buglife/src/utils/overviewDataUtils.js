@@ -67,17 +67,17 @@ function buildProductSeries(productSummary) {
       share: productSummary.revenue_share_pct[product.key],
       transactions: productSummary.transactions_by_product[product.key],
     }))
-    .slice(0, 6)
+    .slice(0, 8) 
 }
 
 function buildRegionalSeries(regionalSummary) {
-  return entriesToSortedSeries(regionalSummary.revenue_by_province).map(
-    (province) => ({
+  return entriesToSortedSeries(regionalSummary.revenue_by_province)
+    .filter((province) => province.key !== 'Unknown') // add this line
+    .map((province) => ({
       ...province,
       share: regionalSummary.revenue_share_pct[province.key],
       transactions: regionalSummary.transactions_by_province[province.key],
-    }),
-  )
+    }))
 }
 
 function buildWeekdaySeries(weekdaySummary) {
