@@ -36,9 +36,9 @@ class Command(BaseCommand):
             "--total-path",
             default=os.getenv(
                 "PREDICTED_TOTAL_SALES_PATH",
-                default_prediction_path("predicted_Ttotal_sales.csv"),
+                default_prediction_path("predicted_total_sales.csv"),
             ),
-            help="Path to predicted_Ttotal_sales.csv.",
+            help="Path to predicted_total_sales.csv.",
         )
         parser.add_argument(
             "--province-path",
