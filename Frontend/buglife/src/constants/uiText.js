@@ -1,13 +1,13 @@
 export const LOGIN_TEXT = {
   AUTH_ERROR: 'Could not reach the backend login endpoint.',
   CREDENTIAL_ERROR: 'Login failed. Check your credentials and try again.',
-  EYEBROW: 'Verified users only',
+  EYEBROW: 'LOGIN',
   IDENTIFIER_LABEL: 'Username or email',
   IDENTIFIER_PLACEHOLDER: '',
   PASSWORD_LABEL: 'Password',
-  PASSWORD_PLACEHOLDER: 'Enter password',
+  PASSWORD_PLACEHOLDER: '',
   PRODUCT_DESCRIPTION:
-    'Sales forecasting and historical performance analytics for cafe operators.',
+    'Sales forecasting and historical performance analytics.',
   SIGN_IN_BUTTON: 'Sign in',
   SIGNING_IN_BUTTON: 'Signing in...',
   TITLE: 'CanAI Cafe Intelligence',
