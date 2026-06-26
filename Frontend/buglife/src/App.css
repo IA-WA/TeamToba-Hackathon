@@ -356,6 +356,10 @@
   grid-column: span 2;
 }
 
+.span-3 {
+  grid-column: 1 / -1;
+}
+
 .chart-card,
 .insight-card,
 .interpreted-card {
@@ -537,6 +541,10 @@
   align-items: end;
 }
 
+.forecast-filter-grid {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
 .toggle-row {
   display: flex;
   min-height: 48px;
@@ -562,6 +570,13 @@
 .interpreted-card {
   display: grid;
   gap: 12px;
+}
+
+.insight-card > strong {
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  line-height: 1;
 }
 
 .card-meta {

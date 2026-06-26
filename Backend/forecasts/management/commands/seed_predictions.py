@@ -29,7 +29,7 @@ def default_prediction_path(filename):
 
 
 class Command(BaseCommand):
-    help = "Seed mock sales prediction data from prediction CSV exports."
+    help = "Seed sales prediction data from real ML prediction CSV exports."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -76,9 +76,11 @@ class Command(BaseCommand):
         }
         for label, csv_path in paths.items():
             if not csv_path.exists():
-                raise CommandError(f"{label.title()} prediction CSV file not found: {csv_path}")
+                raise CommandError(
+                    f"{label.title()} prediction CSV file not found: {csv_path}")
 
-        models = (TotalSalesPrediction, ProvinceSalesPrediction, ItemSalesPrediction)
+        models = (TotalSalesPrediction,
+                  ProvinceSalesPrediction, ItemSalesPrediction)
         existing_count = sum(model.objects.count() for model in models)
         if existing_count > 0 and not options["force"]:
             self.stdout.write(
@@ -89,7 +91,8 @@ class Command(BaseCommand):
             return
 
         total_predictions = self._read_total_predictions(paths["total"])
-        province_predictions = self._read_province_predictions(paths["province"])
+        province_predictions = self._read_province_predictions(
+            paths["province"])
         item_predictions = self._read_item_predictions(paths["item"])
 
         with transaction.atomic():
@@ -125,13 +128,17 @@ class Command(BaseCommand):
             try:
                 predictions.append(
                     TotalSalesPrediction(
-                        transaction_date=self._parse_date(row["Transaction Date"]),
-                        totals=self._parse_decimal(row["Totals"]),
-                        difference=self._parse_difference(row),
+                        transaction_date=self._parse_date(
+                            row["Transaction Date"]),
+                        predicted=self._parse_decimal(row["Predicted"]),
+                        actual_2023=self._parse_decimal(row["Actual 2023"]),
+                        projected_change=self._parse_decimal(
+                            row["Projected Growth"]),
                     )
                 )
             except (InvalidOperation, KeyError, ValueError) as exc:
-                raise CommandError(f"Invalid total prediction on CSV line {line_number}: {exc}") from exc
+                raise CommandError(
+                    f"Invalid total prediction on CSV line {line_number}: {exc}") from exc
         return predictions
 
     def _read_province_predictions(self, csv_path):
@@ -140,10 +147,13 @@ class Command(BaseCommand):
             try:
                 predictions.append(
                     ProvinceSalesPrediction(
-                        transaction_date=self._parse_date(row["Transaction Date"]),
+                        transaction_date=self._parse_date(
+                            row["Transaction Date"]),
                         province=row["Province"],
-                        totals=self._parse_decimal(row["Totals"]),
-                        difference=self._parse_difference(row),
+                        predicted=self._parse_decimal(row["Predicted"]),
+                        actual_2023=self._parse_decimal(row["Actual 2023"]),
+                        projected_change=self._parse_decimal(
+                            row["Projected Growth"]),
                     )
                 )
             except (InvalidOperation, KeyError, ValueError) as exc:
@@ -158,14 +168,18 @@ class Command(BaseCommand):
             try:
                 predictions.append(
                     ItemSalesPrediction(
-                        transaction_date=self._parse_date(row["Transaction Date"]),
+                        transaction_date=self._parse_date(
+                            row["Transaction Date"]),
                         item=row["Item"],
-                        totals=self._parse_decimal(row["Totals"]),
-                        difference=self._parse_difference(row),
+                        predicted=self._parse_decimal(row["Predicted"]),
+                        actual_2023=self._parse_decimal(row["Actual 2023"]),
+                        projected_change=self._parse_decimal(
+                            row["Projected Growth"]),
                     )
                 )
             except (InvalidOperation, KeyError, ValueError) as exc:
-                raise CommandError(f"Invalid item prediction on CSV line {line_number}: {exc}") from exc
+                raise CommandError(
+                    f"Invalid item prediction on CSV line {line_number}: {exc}") from exc
         return predictions
 
     def _read_csv_rows(self, csv_path, expected_columns):
@@ -174,7 +188,8 @@ class Command(BaseCommand):
             missing_columns = expected_columns - set(reader.fieldnames or [])
             if missing_columns:
                 missing = ", ".join(sorted(missing_columns))
-                raise CommandError(f"{csv_path} is missing required columns: {missing}")
+                raise CommandError(
+                    f"{csv_path} is missing required columns: {missing}")
 
             for line_number, row in enumerate(reader, start=2):
                 yield line_number, row
@@ -190,7 +205,3 @@ class Command(BaseCommand):
 
     def _parse_decimal(self, value):
         return Decimal(value.strip().replace(",", ""))
-
-    def _parse_difference(self, row):
-        value = row.get("Difference") or row.get("difference") or "0"
-        return self._parse_decimal(value)
