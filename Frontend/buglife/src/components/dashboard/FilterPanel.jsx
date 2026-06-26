@@ -44,19 +44,24 @@ export function FilterPanel({ context, onFiltersChange }) {
           </select>
         </label>
         <label>
-          {FILTER_TEXT.PRODUCT}
-          <select defaultValue="all">
-            <option value="all">All products</option>
-            <option value="coffee">Coffee</option>
-            <option value="sandwich">Sandwich</option>
-            <option value="salad">Salad</option>
-            <option value="tea">Tea</option>
-            <option value="refresher">Refresher</option>
-            <option value="juice">Juice</option>
-            <option value="cookie">Cookie</option>
-            <option value="donut">Donut</option>
-          </select>
-        </label>
+  {FILTER_TEXT.PRODUCT}
+  <select defaultValue="all" onChange={(e) => {
+    const value = e.target.value
+    if (onFiltersChange) {
+      onFiltersChange({ product: value === 'all' ? null : value })
+    }
+  }}>
+    <option value="all">All products</option>
+    <option value="coffee">Coffee</option>
+    <option value="sandwich">Sandwich</option>
+    <option value="salad">Salad</option>
+    <option value="tea">Tea</option>
+    <option value="refresher">Refresher</option>
+    <option value="juice">Juice</option>
+    <option value="cookie">Cookie</option>
+    <option value="donut">Donut</option>
+  </select>
+</label>
         <label>
           {FILTER_TEXT.PROVINCE}
           <select defaultValue="all" onChange={handleProvinceChange}>
