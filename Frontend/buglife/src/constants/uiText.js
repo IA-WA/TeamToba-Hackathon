@@ -2,10 +2,8 @@ export const LOGIN_TEXT = {
   AUTH_ERROR: 'Could not reach the backend login endpoint.',
   CREDENTIAL_ERROR: 'Login failed. Check your credentials and try again.',
   EYEBROW: 'Verified users only',
-  FORM_NOTE:
-    'Use a verified Django user. Local dev credentials come from DEV_SUPERUSER_USERNAME and DEV_SUPERUSER_PASSWORD.',
   IDENTIFIER_LABEL: 'Username or email',
-  IDENTIFIER_PLACEHOLDER: 'admin',
+  IDENTIFIER_PLACEHOLDER: '',
   PASSWORD_LABEL: 'Password',
   PASSWORD_PLACEHOLDER: 'Enter password',
   PRODUCT_DESCRIPTION:
@@ -20,9 +18,6 @@ export const DASHBOARD_TEXT = {
   BRAND_MARK: 'CI',
   BRAND_NAME: 'Intelligence',
   SIGN_OUT_BUTTON: 'Sign out',
-  TOKEN_AUTH_BODY: 'Login is handled by Django through dj-rest-auth.',
-  TOKEN_AUTH_LABEL: 'Data access',
-  TOKEN_AUTH_TITLE: 'Token authenticated',
 }
 
 export const OVERVIEW_TEXT = {
@@ -30,8 +25,6 @@ export const OVERVIEW_TEXT = {
   DATA_ERROR: 'Overview data could not be loaded.',
   HERO_EYEBROW: 'Executive summary',
   HERO_TITLE: 'Executive Summary',
-  RECOMMENDATION_EYEBROW: 'Business recommendations',
-  RECOMMENDATION_TITLE: 'Actions from the exported analysis layer.',
   VIEW_FORECAST_BUTTON: 'View forecast',
 }
 
@@ -67,25 +60,6 @@ export const HISTORICAL_ANALYSIS_TEXT = {
   REVENUE_DESCRIPTION: 'Actual monthly revenue from cleaned transactions.',
   REVENUE_TITLE: 'Historical revenue trend',
 }
-
-export const AI_QUERY_TEXT = {
-  GENERATED_CHART_DESCRIPTION: 'Mock response',
-  GENERATED_CHART_TITLE: 'Generated chart preview',
-  EYEBROW: 'Planned LLM workflow',
-  INTERPRETED_LABEL: 'Interpreted request preview',
-  INTERPRETED_FILTERS: 'Filters: item is coffee, day type is weekend, date range is 2023.',
-  INTERPRETED_TITLE: 'Breakdown: revenue by province',
-  PLACEHOLDER: 'Example: Show weekend coffee revenue by province',
-  PROMPT_LABEL: 'Ask about sales, forecasts, products, or regions',
-  TITLE: 'Ask for a dashboard in natural language.',
-}
-
-export const PROMPT_CHIPS = [
-  'Show coffee revenue by province',
-  'Compare weekday and weekend sales',
-  'Forecast sandwich demand',
-  'Find underperforming regions',
-]
 
 export const FILTER_TEXT = {
   DATE_RANGE: 'Date range',

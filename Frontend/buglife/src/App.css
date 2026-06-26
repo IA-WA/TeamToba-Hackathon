@@ -566,11 +566,6 @@
   min-height: auto;
 }
 
-.recommendations {
-  display: grid;
-  gap: 16px;
-}
-
 .insight-card,
 .interpreted-card {
   display: grid;

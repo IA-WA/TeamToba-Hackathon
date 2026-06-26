@@ -1,4 +1,3 @@
-import { fallbackRecommendations } from '../constants/mockDashboardData'
 import { formatMonth } from './dateUtils'
 import { formatCurrency, formatNumber } from './formatUtils'
 import { titleCase } from './stringUtils'
@@ -6,7 +5,6 @@ import { titleCase } from './stringUtils'
 export function normalizeOverviewData({
   monthlySummary,
   productSummary,
-  recommendations,
   regionalSummary,
   summary,
   weekdaySummary,
@@ -15,7 +13,6 @@ export function normalizeOverviewData({
     kpiCards: buildOverviewKpiCards(summary),
     monthlySeries: buildMonthlySeries(monthlySummary),
     productSeries: buildProductSeries(productSummary),
-    recommendations: buildRecommendationCards(recommendations),
     regionalSeries: buildRegionalSeries(regionalSummary),
     weekdaySeries: buildWeekdaySeries(weekdaySummary),
   }
@@ -87,14 +84,6 @@ function buildWeekdaySeries(weekdaySummary) {
     revenue,
     transactions: weekdaySummary.transactions[weekday],
   }))
-}
-
-function buildRecommendationCards(recommendations) {
-  return recommendations?.slice(0, 3).map((recommendation) => ({
-    body: recommendation.action,
-    meta: `${recommendation.category} / ${recommendation.impact} impact`,
-    title: recommendation.title,
-  })) ?? fallbackRecommendations
 }
 
 function entriesToSortedSeries(valuesByKey) {
