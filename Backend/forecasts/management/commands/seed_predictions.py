@@ -16,9 +16,9 @@ from forecasts.models import (
 
 
 DATE_FORMATS = ("%Y-%m-%d", "%m-%d-%Y", "%d-%m-%Y")
-TOTAL_COLUMNS = {"Transaction Date", "Totals"}
-PROVINCE_COLUMNS = {"Transaction Date", "Province", "Totals"}
-ITEM_COLUMNS = {"Transaction Date", "Item", "Totals"}
+TOTAL_COLUMNS = {"Transaction Date", "Predicted", "Actual 2023", "Projected Growth"}
+PROVINCE_COLUMNS = {"Transaction Date", "Province", "Predicted", "Actual 2023", "Projected Growth"}
+ITEM_COLUMNS = {"Transaction Date", "Item", "Predicted", "Actual 2023", "Projected Growth"}
 
 
 def default_prediction_path(filename):
@@ -126,8 +126,9 @@ class Command(BaseCommand):
                 predictions.append(
                     TotalSalesPrediction(
                         transaction_date=self._parse_date(row["Transaction Date"]),
-                        totals=self._parse_decimal(row["Totals"]),
-                        difference=self._parse_difference(row),
+                        totals=self._parse_decimal(row["Predicted"]),
+                        actual_2023=self._parse_decimal(row["Actual 2023"]),
+                        projected_growth=self._parse_decimal(row["Projected Growth"]),
                     )
                 )
             except (InvalidOperation, KeyError, ValueError) as exc:
@@ -142,8 +143,9 @@ class Command(BaseCommand):
                     ProvinceSalesPrediction(
                         transaction_date=self._parse_date(row["Transaction Date"]),
                         province=row["Province"],
-                        totals=self._parse_decimal(row["Totals"]),
-                        difference=self._parse_difference(row),
+                        totals=self._parse_decimal(row["Predicted"]),
+                        actual_2023=self._parse_decimal(row["Actual 2023"]),
+                        projected_growth=self._parse_decimal(row["Projected Growth"]),
                     )
                 )
             except (InvalidOperation, KeyError, ValueError) as exc:
@@ -160,8 +162,9 @@ class Command(BaseCommand):
                     ItemSalesPrediction(
                         transaction_date=self._parse_date(row["Transaction Date"]),
                         item=row["Item"],
-                        totals=self._parse_decimal(row["Totals"]),
-                        difference=self._parse_difference(row),
+                        totals=self._parse_decimal(row["Predicted"]),
+                        actual_2023=self._parse_decimal(row["Actual 2023"]),
+                        projected_growth=self._parse_decimal(row["Projected Growth"]),
                     )
                 )
             except (InvalidOperation, KeyError, ValueError) as exc:
@@ -190,7 +193,3 @@ class Command(BaseCommand):
 
     def _parse_decimal(self, value):
         return Decimal(value.strip().replace(",", ""))
-
-    def _parse_difference(self, row):
-        value = row.get("Difference") or row.get("difference") or "0"
-        return self._parse_decimal(value)
