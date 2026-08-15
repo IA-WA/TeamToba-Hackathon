@@ -1,4 +1,5 @@
-from django.http import HttpResponse
+from django.http import JsonResponse
 
-def hello_geeks(request):
-    return HttpResponse("Hello Geeks")
+
+def health_check(request):
+    return JsonResponse({"status": "ok"})

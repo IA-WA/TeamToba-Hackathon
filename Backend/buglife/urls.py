@@ -15,9 +15,12 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.generic import TemplateView
 from forecasts.views import DemandForecastView
 from analysis.views import HistoricalAnalyticsView
+from buglife.views import health_check
+
 urlpatterns = [
     path('MLForecastService/',DemandForecastView.as_view(),name="MLForecastService"),
     path('historicalAnalyticsView/',HistoricalAnalyticsView.as_view(),name="Historical_Analytics"),
@@ -25,4 +28,11 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("api-auth/", include("rest_framework.urls")),
     path("api/auth/", include("dj_rest_auth.urls")),
+    path("health/", health_check, name="health_check"),
+    path("", TemplateView.as_view(template_name="index.html"), name="frontend"),
+    re_path(
+        r"^(?!api/|api-auth/|admin/|MLForecastService/|historicalAnalyticsView/).*$",
+        TemplateView.as_view(template_name="index.html"),
+        name="frontend_fallback",
+    ),
 ]

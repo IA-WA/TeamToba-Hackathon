@@ -325,9 +325,19 @@ docker compose exec backend python manage.py createsuperuser
 - Forecast API endpoints currently allow unauthenticated requests even though the dashboard itself requires login.
 - `sanity_check.py` is a small optional dataset validation helper and is not part of the supported run workflow.
 
-## Railway deployment
+## Free Render deployment
 
-The production deployment uses three Railway services:
+The recommended portfolio deployment uses one free Render web service. `Dockerfile.render` builds the React application and copies it into the Django image, where WhiteNoise serves the compiled assets and Gunicorn serves both the UI and API from one HTTPS origin.
+
+Render sets `USE_SQLITE=1`, so startup creates a disposable SQLite database, applies migrations, creates the non-administrator demo account, and seeds the showcase data. Losing the local database during a restart is intentional because the service recreates the same read-only demonstration state automatically. Production secrets are entered in Render's Blueprint creation form and are never stored in Git.
+
+Deploy the repository as a Render Blueprint using `render.yaml`. You will be prompted for `DEMO_PASSWORD`; share that credential only with people who need to access the portfolio demo. The public health endpoint is `/health/`.
+
+On Render's free service tier, an external UptimeRobot HTTP monitor can check `/health/` every five minutes. This provides uptime alerts and normally supplies enough inbound traffic to prevent the service's 15-minute idle timeout, subject to Render's free-tier limits and maintenance.
+
+## Railway deployment alternative
+
+The repository also retains an alternative three-service Railway configuration:
 
 1. A managed PostgreSQL database.
 2. A private Django/Gunicorn backend built from the repository root `Dockerfile`.
