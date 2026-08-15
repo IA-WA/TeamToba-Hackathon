@@ -316,14 +316,26 @@ docker compose exec backend python manage.py createsuperuser
 
 ## Current limitations
 
-- The project is configured for local development (`DEBUG=1`, Vite's development server, and Django's development server), not production deployment.
+- Local Docker Compose uses development servers. The Railway configuration uses Gunicorn, Nginx, HTTPS-aware Django settings, and a managed PostgreSQL database for production.
 - The automated Django test files are placeholders and currently contain no substantive test cases.
 - The modelling environment is not dependency-pinned or included in Docker Compose.
 - Overview data is a static JSON snapshot; it does not automatically update when the database or analysis output changes.
 - The Historical Analysis monthly line chart is sourced from the static Overview JSON, so its date/product/province filters affect the KPI, product, and province results but not that monthly chart.
 - Some displayed narrative values are hard-coded, including the Historical Analysis "In-store vs Takeaway" KPI.
 - Forecast API endpoints currently allow unauthenticated requests even though the dashboard itself requires login.
-- `sanity_check.py` contains a developer-specific absolute path and is not part of the supported run workflow.
+- `sanity_check.py` is a small optional dataset validation helper and is not part of the supported run workflow.
+
+## Railway deployment
+
+The production deployment uses three Railway services:
+
+1. A managed PostgreSQL database.
+2. A private Django/Gunicorn backend built from the repository root `Dockerfile`.
+3. A public React/Nginx frontend built from `Frontend/Dockerfile.production`.
+
+Nginx proxies API requests to Django over Railway's private network, so the browser never receives a database address or internal backend hostname. Railway environment variables provide the Django secret key, PostgreSQL credentials, allowed hosts, and a non-administrator demo account; no production secret belongs in Git.
+
+The backend's pre-deploy command applies migrations, collects static files, creates or refreshes the demo user, and seeds the showcase dataset only when the corresponding tables are empty. The demo user has no Django staff or superuser privileges.
 
 ## Troubleshooting
 
