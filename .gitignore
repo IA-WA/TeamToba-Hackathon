@@ -41,3 +41,6 @@ temp/
 .cache/.DS_Store
 .DS_Store
 **/.DS_Store
+
+# PowerShell-generated local cache
+Microsoft/Windows/PowerShell/ModuleAnalysisCache*

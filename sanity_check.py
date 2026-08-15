@@ -1,6 +1,8 @@
 import pandas as pd
+from pathlib import Path
 
-df = pd.read_csv("/Users/zeelmodi/Desktop/Hackathon/TeamToba-Hackathon/Dataset/cleanedData.csv")
+dataset_path = Path(__file__).resolve().parent / "Dataset" / "cleanedData.csv"
+df = pd.read_csv(dataset_path)
 print(df.shape)
 print(df.dtypes)
 print(df.isnull().sum())
